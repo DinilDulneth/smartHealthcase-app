@@ -35,13 +35,19 @@ Before running this project, make sure you have the following installed:
 
 1. **Java 17** or higher
 2. **Node.js 16** or higher
-3. **MongoDB** (running on localhost:27017)
+3. **MongoDB** (local or MongoDB Atlas cloud)
 4. **Maven** (for backend)
 5. **npm** or **yarn** (for frontend)
 
+### Database Options:
+- **Option 1**: Local MongoDB (easier for development)
+- **Option 2**: MongoDB Atlas Cloud (recommended for production)
+
 ## 🚀 Quick Start
 
-### 1. Start MongoDB
+### Option A: Local MongoDB Setup
+
+#### 1. Start Local MongoDB
 
 Make sure MongoDB is running on your system:
 
@@ -56,20 +62,17 @@ brew services start mongodb-community
 net start MongoDB
 ```
 
-### 2. Backend Setup
-
-Navigate to the backend directory and run the Spring Boot application:
+#### 2. Backend Setup (Local)
 
 ```bash
 cd backend
 mvn spring-boot:run
+# or use the startup script
+chmod +x start-local.sh
+./start-local.sh
 ```
 
-The backend will start on `http://localhost:8080`
-
-### 3. Frontend Setup
-
-Open a new terminal, navigate to the frontend directory, and start the React development server:
+#### 3. Frontend Setup
 
 ```bash
 cd frontend
@@ -77,7 +80,42 @@ npm install
 npm start
 ```
 
-The frontend will start on `http://localhost:3000`
+### Option B: MongoDB Atlas Cloud Setup (Recommended)
+
+#### 1. Set up MongoDB Atlas
+
+Follow the detailed guide in [MONGODB_ATLAS_SETUP.md](./MONGODB_ATLAS_SETUP.md) to:
+- Create a MongoDB Atlas account
+- Set up a cluster
+- Get your connection string
+
+#### 2. Configure Environment Variables
+
+```bash
+export MONGODB_URI="mongodb+srv://username:password@cluster.mongodb.net/healthcare_db?retryWrites=true&w=majority"
+export JWT_SECRET="your-super-secret-jwt-key"
+```
+
+#### 3. Backend Setup (Cloud)
+
+```bash
+cd backend
+chmod +x start-cloud.sh
+./start-cloud.sh
+```
+
+#### 4. Frontend Setup
+
+```bash
+cd frontend
+npm install
+npm start
+```
+
+### 🎯 Access the Application
+
+- **Frontend**: `http://localhost:3000`
+- **Backend API**: `http://localhost:8080`
 
 ## 🗄 Database Setup
 
