@@ -1,15 +1,19 @@
 import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { reportAPI } from '../api/api';
 
 const RequestReport = () => {
-  const [reportType, setReportType] = useState('');
   const [reports, setReports] = useState([]);
+  const [formData, setFormData] = useState({
+    reportType: ''
+  });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   
   const { user } = useAuth();
+  const navigate = useNavigate();
 
   const reportTypes = [
     'Blood Test Report',
@@ -23,8 +27,10 @@ const RequestReport = () => {
   ];
 
   useEffect(() => {
-    fetchReports();
-  }, []);
+    if (user) {
+      fetchReports();
+    }
+  }, [user]);
 
   const fetchReports = async () => {
     try {
@@ -35,6 +41,13 @@ const RequestReport = () => {
     }
   };
 
+  const handleChange = (e) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value
+    });
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
@@ -42,9 +55,9 @@ const RequestReport = () => {
     setLoading(true);
 
     try {
-      await reportAPI.requestReport({ reportType });
+      await reportAPI.requestReport(formData);
       setSuccess('Report request submitted successfully!');
-      setReportType('');
+      setFormData({ reportType: '' });
       fetchReports(); // Refresh the list
     } catch (err) {
       setError(err.response?.data?.error || 'Failed to submit report request');
@@ -54,23 +67,32 @@ const RequestReport = () => {
   };
 
   const getStatusBadge = (status) => {
-    const badges = {
-      'PENDING': 'warning',
-      'APPROVED': 'success',
-      'REJECTED': 'danger'
+    const statusClasses = {
+      'PENDING': 'bg-warning',
+      'APPROVED': 'bg-success',
+      'REJECTED': 'bg-danger'
     };
-    return `badge bg-${badges[status] || 'secondary'}`;
+    return `badge ${statusClasses[status] || 'bg-secondary'}`;
   };
 
   return (
     <div>
+      <div className="d-flex justify-content-between align-items-center mb-4">
+        <h2>Request Medical Report</h2>
+        <button
+          className="btn btn-secondary"
+          onClick={() => navigate('/dashboard')}
+        >
+          Back to Dashboard
+        </button>
+      </div>
+      
       <div className="row">
         <div className="col-md-6">
           <div className="card">
-            <div className="card-header">
-              <h4 className="mb-0">Request Medical Report</h4>
-            </div>
             <div className="card-body">
+              <h5 className="card-title">Request New Report</h5>
+              
               {error && (
                 <div className="alert alert-danger" role="alert">
                   {error}
@@ -89,8 +111,9 @@ const RequestReport = () => {
                   <select
                     className="form-select"
                     id="reportType"
-                    value={reportType}
-                    onChange={(e) => setReportType(e.target.value)}
+                    name="reportType"
+                    value={formData.reportType}
+                    onChange={handleChange}
                     required
                   >
                     <option value="">Select report type...</option>
@@ -104,8 +127,8 @@ const RequestReport = () => {
                 
                 <button
                   type="submit"
-                  className="btn btn-primary w-100"
-                  disabled={loading || !reportType}
+                  className="btn btn-primary"
+                  disabled={loading}
                 >
                   {loading ? 'Submitting...' : 'Submit Request'}
                 </button>
@@ -116,10 +139,9 @@ const RequestReport = () => {
         
         <div className="col-md-6">
           <div className="card">
-            <div className="card-header">
-              <h4 className="mb-0">Your Report Requests</h4>
-            </div>
             <div className="card-body">
+              <h5 className="card-title">Your Report Requests</h5>
+              
               {reports.length === 0 ? (
                 <p className="text-muted">No report requests found.</p>
               ) : (
@@ -134,16 +156,11 @@ const RequestReport = () => {
                       </div>
                       <p className="mb-1">
                         <small className="text-muted">
-                          Requested: {new Date(report.requestDate).toLocaleDateString()}
+                          Requested on: {new Date(report.requestDate).toLocaleDateString()}
                         </small>
                       </p>
                       {report.reportUrl && (
-                        <a
-                          href={report.reportUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="btn btn-sm btn-outline-primary"
-                        >
+                        <a href={report.reportUrl} className="btn btn-sm btn-outline-primary">
                           Download Report
                         </a>
                       )}
